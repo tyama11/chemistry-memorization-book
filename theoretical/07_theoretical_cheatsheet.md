@@ -25,12 +25,12 @@
 | 定数・基準名 | 記号 | 暗記すべき数値 | 単位・補足 |
 | :--- | :---: | :--- | :--- |
 | **アボガドロ定数** | $N_{\text{A}}$ | $6.02 \times 10^{23}$ | $\text{/mol}$（$1\text{ mol}$ あたりの粒子数） |
-| **標準状態の気体体積** | $V_0$ | $22.4$ | $\text{L/mol}$（$0^\circ\text{C}$、$1.013 \times 10^5\text{ Pa}$） |
+| **標準状態の気体体積** | $V_0$ | $22.4$ | $\text{L/mol}$（0℃、$1.013 \times 10^5\text{ Pa}$） |
 | **気体定数** | $R$ | $8.31 \times 10^3$ | $\text{Pa}\cdot\text{L/(K}\cdot\text{mol)}$（エネルギー単位では $8.31\text{ J/(K}\cdot\text{mol)}$） |
 | **ファラデー定数** | $F$ | $9.65 \times 10^4$ | $\text{C/mol}$（電子 $e^-$ $1\text{ mol}$ の電気量） |
 | **絶対温度の換算** | $T$ | $T = t + 273$ | $\text{K}$（$t$ はセルシウス温度 $^\circ\text{C}$） |
 | **標準大気圧** | $P_0$ | $1.013 \times 10^5$ | $\text{Pa}$（$= 1\text{ atm} = 760\text{ mmHg}$） |
-| **水のイオン積**（$25^\circ\text{C}$） | $K_{\text{w}}$ | $1.0 \times 10^{-14}$ | $\text{(mol/L)}^2$（$[\text{H}^+][\text{OH}^-] = K_{\text{w}}$） |
+| **水のイオン積**（25℃） | $K_{\text{w}}$ | $1.0 \times 10^{-14}$ | $\text{(mol/L)}^2$（$[\text{H}^+][\text{OH}^-] = K_{\text{w}}$） |
 
 ### 2. 強酸・強塩基 暗記表
 
@@ -112,14 +112,14 @@ $c = \dfrac{10dw}{M}$
 
 </details>
 
-**Q7.** $27^\circ\text{C}$ は絶対温度で何 $\text{K}$ か。
+**Q7.** 27℃ は絶対温度で何 $\text{K}$ か。
 <details><summary>解答を見る</summary>
 
 $27 + 273 = 300\text{ K}$
 
 </details>
 
-**Q8.** 標準状態（$0^\circ\text{C}$、$1.013 \times 10^5\text{ Pa}$）で $5.6\text{ L}$ の理想気体に含まれる分子数は何個か（$N_{\text{A}} = 6.02 \times 10^{23}\text{ /mol}$）。
+**Q8.** 標準状態（0℃、$1.013 \times 10^5\text{ Pa}$）で $5.6\text{ L}$ の理想気体に含まれる分子数は何個か（$N_{\text{A}} = 6.02 \times 10^{23}\text{ /mol}$）。
 <details><summary>解答を見る</summary>
 
 $n = \dfrac{5.6}{22.4} = 0.25\text{ mol}$ より、$0.25 \times 6.02 \times 10^{23} \approx 1.51 \times 10^{23}\text{ 個}$
@@ -157,7 +157,7 @@ $n = \dfrac{5.6}{22.4} = 0.25\text{ mol}$ より、$0.25 \times 6.02 \times 10^{
 | 21 | 平衡 | 濃度平衡定数 | $K_c = \dfrac{[\text{C}]^c[\text{D}]^d}{[\text{A}]^a[\text{B}]^b}$ | 純固体・純液体（溶媒の水など）は式に入れない |
 | 22 | 平衡 | 圧平衡定数 | $K_p = \dfrac{P_{\text{C}}^c P_{\text{D}}^d}{P_{\text{A}}^a P_{\text{B}}^b}$ | 温度のみで決まる（圧力変化で不変） |
 | 23 | 酸塩基 | pH の定義 | $\text{pH} = -\log_{10}[\text{H}^+]$ | $[\text{H}^+] = 10^{-\text{pH}}$ |
-| 24 | 酸塩基 | 水のイオン積と pOH | $K_{\text{w}} = [\text{H}^+][\text{OH}^-]$ | 温度のみで決まる定数（$25^\circ\text{C}$ で $\text{pH} + \text{pOH} = 14$） |
+| 24 | 酸塩基 | 水のイオン積と pOH | $K_{\text{w}} = [\text{H}^+][\text{OH}^-]$ | 温度のみで決まる定数（25℃ で $\text{pH} + \text{pOH} = 14$） |
 | 25 | 酸塩基 | 弱酸の電離定数 | $K_a = \dfrac{c\alpha^2}{1-\alpha} \approx c\alpha^2$ | 電離度 $\alpha \ll 1$ のとき $1-\alpha \approx 1$ |
 | 26 | 酸塩基 | 弱酸・弱塩基のイオン濃度 | $[\text{H}^+] = c\alpha \approx \sqrt{cK_a}$ | 弱塩基は $[\text{OH}^-] = c\alpha \approx \sqrt{cK_b}$ |
 | 27 | 酸塩基 | 緩衝液の水素イオン濃度 | $[\text{H}^+] = K_a \dfrac{[\text{HA}]}{[\text{A}^-]} = K_a \dfrac{n_{\text{HA}}}{n_{\text{A}^-}}$ | 同じ溶液中なので体積が約分でき mol 比で計算可 |
@@ -497,7 +497,7 @@ $\Delta H = \sum E(\text{反応物}) - \sum E(\text{生成物})$
 
 </details>
 
-**Q5.** $25^\circ\text{C}$ で $1.0 \times 10^{-8}\text{ mol/L}$ の塩酸の pH は 8 にはならない。7 より大きいか小さいか、理由とともに答えよ。
+**Q5.** 25℃ で $1.0 \times 10^{-8}\text{ mol/L}$ の塩酸の pH は 8 にはならない。7 より大きいか小さいか、理由とともに答えよ。
 <details><summary>解答を見る</summary>
 
 **7 よりわずかに小さい値**（酸性溶液であり、水の電離による H⁺ を考慮するため pH > 7 になることはない）

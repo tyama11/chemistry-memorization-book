@@ -250,8 +250,8 @@ flowchart TD
 2. **$\text{NH}_3, \text{HCl}$**（水に極めてよく溶け、反応・電離するためヘンリーの法則に従わない）。
 3. （a）**3 倍**　（b）**1 倍（一定）**　（c）**3 倍**
 4. **溶媒の種類**（$K_b, K_f$ は溶媒固有の定数）。
-5. **$-0.37\text{ }^\circ\text{C}$**
-   解説：グルコースは $18 / 180 = 0.10\text{ mol}$。水は $500\text{ g} = 0.50\text{ kg}$ なので、$m = 0.10 / 0.50 = 0.20\text{ mol/kg}$。$\Delta t_f = 1.85 \times 0.20 = 0.37\text{ K}$。よって凝固点は $0 - 0.37 = -0.37\text{ }^\circ\text{C}$。
+5. **-0.37℃**
+   解説：グルコースは $18 / 180 = 0.10\text{ mol}$。水は $500\text{ g} = 0.50\text{ kg}$ なので、$m = 0.10 / 0.50 = 0.20\text{ mol/kg}$。$\Delta t_f = 1.85 \times 0.20 = 0.37\text{ K}$。よって凝固点は $0 - 0.37 = -0.37{}^\circ\text{C}$。
 6. **$2.49 \times 10^4\text{ Pa}$**（有効数字2桁なら $2.5 \times 10^4\text{ Pa}$）
    解説：$\Pi = cRT = 0.010 \times 8.31 \times 10^3 \times (27 + 273) = 0.010 \times 8.31 \times 10^3 \times 300 = 24930 \approx 2.49 \times 10^4\text{ Pa}$。
 7. **純粋な溶媒のみが凝固して残りの溶液の濃度が徐々に高くなり、凝固点がさらに降下するため**。
@@ -384,8 +384,8 @@ flowchart TD
    解説：60 ℃の飽和溶液 140 g には水 100 g、$\text{CuSO}_4$ 40 g が含まれる。析出する $\text{CuSO}_4\cdot 5\text{H}_2\text{O}$ を $x$ [g] とすると、無水塩が $\dfrac{160}{250}x = \dfrac{16}{25}x$、水が $\dfrac{90}{250}x = \dfrac{9}{25}x$ 減る。
    $$\dfrac{40 - \frac{16}{25}x}{100 - \frac{9}{25}x} = \dfrac{20}{100} = \dfrac{1}{5}$$
    両辺を払うと $5\left(40 - \dfrac{16}{25}x\right) = 100 - \dfrac{9}{25}x \implies 200 - \dfrac{80}{25}x = 100 - \dfrac{9}{25}x \implies 100 = \dfrac{71}{25}x$ より、$x = \dfrac{2500}{71} \approx \mathbf{35.2\text{ g}}$。
-2. **$-0.555\text{ }^\circ\text{C}$**（有効数字2桁なら $-0.56\text{ }^\circ\text{C}$）
-   解説：$\text{CaCl}_2 \to \text{Ca}^{2+} + 2\text{Cl}^-$ より $i = 3$。$\Delta t_f = 3 \times 1.85 \times 0.10 = 0.555\text{ K}$。よって凝固点は $-0.555\text{ }^\circ\text{C}$。
+2. **-0.555℃**（有効数字2桁なら -0.56℃）
+   解説：$\text{CaCl}_2 \to \text{Ca}^{2+} + 2\text{Cl}^-$ より $i = 3$。$\Delta t_f = 3 \times 1.85 \times 0.10 = 0.555\text{ K}$。よって凝固点は -0.555℃。
 3. **$\alpha = 0.10$**
    解説：$\Delta t_f = (1 + \alpha) K_f m$ より、$0.2035 = (1 + \alpha) \times 1.85 \times 0.10 \implies 1 + \alpha = 1.10 \implies \alpha = 0.10$。
 4. **$\beta = 0.80$**

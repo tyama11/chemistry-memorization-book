@@ -65,6 +65,9 @@ test("1. 全25Markdownファイルに閉じ忘れの $ / $$ や数式保護漏�
       if (block.includes("<em>") || block.includes("</em>")) {
         errors.push(`${rel}: 数式内に <em> タグが混入: ${block.slice(0, 50)}`);
       }
+      if (/(?:\\,|\\ |\\text\{\s*\})\^\s*\\circ/.test(block)) {
+        errors.push(`${rel}: KaTeXエラーを起こす \\,^\\circ 記法が残存: ${block}`);
+      }
     }
   }
   assert.deepEqual(errors, [], `数式・Markdown整合性エラー:\n${errors.join("\n")}`);
@@ -154,6 +157,10 @@ test("6. 全24章のクイズデータ(quiz_data.json)が揃い、図穴埋め�
   }
   assert.ok(total >= 800, `総問題数が800問以上あること（現在 ${total} 問）`);
   assert.ok(diagCount >= 150, `図穴埋め問題が150問以上あること（現在 ${diagCount} 問）`);
+  const p0Diag = db["00_unified_principles.md"].questions.filter(q => q.type === "diagram");
+  assert.equal(p0Diag.length, 0, "5大統一原理のマップ問題は削除されていること");
+  const rawQuizJson = fs.readFileSync(path.join(ROOT, "data/quiz_data.json"), "utf8");
+  assert.equal(/(?:\\,|\\ |\\text\{\s*\})\^\s*\\circ/.test(rawQuizJson), false, "quiz_data.jsonにKaTeXエラー記法が残っています");
 
   const quizJs = fs.readFileSync(path.join(ROOT, "quiz.js"), "utf8");
   assert.equal(quizJs.includes("かんたん"), false, "「かんたん」モードは除外する仕様です");
@@ -168,9 +175,9 @@ test("7. index.html / app.js / quiz.js の主要DOM ID とキャッシュバー�
   for (const id of ["floating-quiz-btn", "open-quiz-btn", "progress-summary", "nav-tree", "markdown-body", "toc-list"]) {
     assert.ok(html.includes(`id="${id}"`), `index.html に id="${id}" が存在しません`);
   }
-  assert.match(html, /style\.css\?v=6/);
-  assert.match(html, /quiz\.js\?v=6/);
-  assert.match(html, /app\.js\?v=6/);
+  assert.match(html, /style\.css\?v=7/);
+  assert.match(html, /quiz\.js\?v=7/);
+  assert.match(html, /app\.js\?v=7/);
   assert.equal(appJs.includes("setupEndOfChapterReaction"), true, "読了リアクションが実装されていません");
   assert.equal(css.includes("backdrop-filter"), false, "重い backdrop-filter が残っています");
   assert.equal(css.includes("content-visibility: auto"), true, "content-visibility: auto が設定されていません");
