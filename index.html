@@ -6,7 +6,7 @@
   <title>Unified Chemistry — 5大統一原理×3分野貫通 大学受験化学参考書</title>
   <meta name="description" content="やる気のある優秀な高校生向け。5大統一原理で理論・無機・有機を貫通し、暗記を論理で圧縮する大学受験化学参考書（新課程対応・Lv1〜Lv3）。">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=3">
 </head>
 <body>
   <!-- Top Bar -->
@@ -48,6 +48,7 @@
         <button class="tab-btn active" data-mode="stage">🚀 統一ルート順</button>
         <button class="tab-btn" data-mode="domain">📚 分野別</button>
       </div>
+      <div id="progress-summary" class="progress-summary"></div>
       <nav id="nav-tree" class="nav-tree"></nav>
     </aside>
 
@@ -56,6 +57,7 @@
       <div class="page-meta-bar" id="page-meta-bar">
         <div class="breadcrumbs" id="breadcrumbs"></div>
         <div class="page-actions">
+          <button id="open-quiz-btn" class="mini-btn quiz-cta-btn" hidden>🧪 この章のテスト</button>
           <button id="back-history-btn" class="mini-btn" hidden>↩ 前のページに戻る</button>
           <button id="toggle-toc-btn" class="mini-btn" title="章内目次を開閉">📑 章内目次</button>
         </div>
@@ -71,6 +73,9 @@
       <nav id="toc-list" class="toc-list"></nav>
     </aside>
   </div>
+
+  <!-- Floating side quiz launch button -->
+  <button id="floating-quiz-btn" class="floating-quiz-btn" hidden title="今開いている章のテストをすぐ解く (T)">🧪 この章のテスト</button>
 
   <!-- Mobile backdrop -->
   <div id="backdrop" class="backdrop" hidden></div>
@@ -90,6 +95,7 @@
     });
     window.__mermaid = mermaid;
   </script>
-  <script src="./app.js?v=2"></script>
+  <script src="./quiz.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>

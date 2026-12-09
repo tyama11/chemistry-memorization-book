@@ -134,3 +134,30 @@ test("5. 全25ファイルの相対リンク・画像リンクにリンク切れ
   }
   assert.deepEqual(broken, [], `リンク切れが検出されました:\n${broken.join("\n")}`);
 });
+
+test("6. 全24章のクイズデータ(quiz_data.json)が揃い、かんたんモードが存在しないこと", () => {
+  const db = JSON.parse(fs.readFileSync(path.join(ROOT, "data/quiz_data.json"), "utf8"));
+  const keys = Object.keys(db);
+  assert.equal(keys.length, 24, `24章分のクイズがあること（現在 ${keys.length} 章）`);
+  let total = 0;
+  for (const [k, v] of Object.entries(db)) {
+    assert.ok(Array.isArray(v.questions) && v.questions.length >= 5, `${k} の問題数が少なすぎます: ${v.questions?.length}`);
+    total += v.questions.length;
+  }
+  assert.ok(total >= 600, `総問題数が600問以上あること（現在 ${total} 問）`);
+
+  const quizJs = fs.readFileSync(path.join(ROOT, "quiz.js"), "utf8");
+  assert.equal(quizJs.includes("かんたん"), false, "「かんたん」モードは除外する仕様です");
+  assert.equal(quizJs.includes("ふつう"), true, "「ふつう」モードが存在すること");
+  assert.equal(quizJs.includes("おに"), true, "「おに」モードが存在すること");
+});
+
+test("7. index.html / app.js / quiz.js の主要DOM ID とキャッシュバージョンが一致すること", () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  for (const id of ["floating-quiz-btn", "open-quiz-btn", "progress-summary", "nav-tree", "markdown-body", "toc-list"]) {
+    assert.ok(html.includes(`id="${id}"`), `index.html に id="${id}" が存在しません`);
+  }
+  assert.match(html, /style\.css\?v=3/);
+  assert.match(html, /quiz\.js\?v=3/);
+  assert.match(html, /app\.js\?v=3/);
+});

@@ -129,18 +129,47 @@ function resolvePath(basePath, rel) {
   return parts.join("/");
 }
 
+function getChapterTitle(path) {
+  for (const g of STAGE_GROUPS) {
+    for (const it of g.items) {
+      if (it.path === path) return it.title;
+    }
+  }
+  return path;
+}
+
 function renderNav() {
   const tree = document.getElementById("nav-tree");
   const groups = navMode === "stage" ? STAGE_GROUPS : DOMAIN_GROUPS;
+  const progress = window.UnifiedQuiz ? window.UnifiedQuiz.getProgress() : {};
+
+  // Update overall progress summary (24 chapters excluding README.md)
+  const summaryEl = document.getElementById("progress-summary");
+  if (summaryEl) {
+    const allChapters = STAGE_GROUPS.flatMap(g => g.items).filter(it => it.path !== "README.md");
+    const clearedCount = allChapters.filter(it => progress[it.path]?.cleared).length;
+    const pct = Math.round((clearedCount / allChapters.length) * 100);
+    summaryEl.innerHTML = `
+      <div class="prog-row"><span>✅ クリア進捗</span><strong>${clearedCount} / ${allChapters.length} 章 (${pct}%)</strong></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+    `;
+  }
+
   tree.innerHTML = groups.map(g => `
     <div class="nav-group">
       <div class="nav-group-title">${g.title}</div>
-      ${g.items.map(it => `
-        <a href="#${it.path}" class="nav-link ${it.path === currentPath ? "active" : ""}" data-path="${it.path}">
+      ${g.items.map(it => {
+        const p = progress[it.path];
+        const clearMark = p?.cleared ? `<span class="nav-clear-mark" title="クリア済み">✅</span>` : "";
+        const oniMark = p?.bestOni > 0 ? `<span class="nav-oni-mark" title="おにベスト">👹${p.bestOni}</span>` : "";
+        return `
+        <a href="#${it.path}" class="nav-link ${it.path === currentPath ? "active" : ""} ${p?.cleared ? "is-cleared" : ""}" data-path="${it.path}">
           <span class="nav-badge">${it.badge}</span>
-          <span>${it.title}</span>
+          <span class="nav-title-text">${it.title}</span>
+          <span class="nav-marks">${clearMark}${oniMark}</span>
         </a>
-      `).join("")}
+      `;
+      }).join("")}
     </div>
   `).join("");
 }
@@ -160,6 +189,12 @@ function updateBreadcrumbs(path) {
   }
   const backBtn = document.getElementById("back-history-btn");
   backBtn.hidden = pageHistory.length < 2;
+
+  const isQuizPage = path !== "README.md";
+  const openQuizBtn = document.getElementById("open-quiz-btn");
+  const floatQuizBtn = document.getElementById("floating-quiz-btn");
+  if (openQuizBtn) openQuizBtn.hidden = !isQuizPage;
+  if (floatQuizBtn) floatQuizBtn.hidden = !isQuizPage;
 }
 
 function applyLevelFilter() {
@@ -559,7 +594,17 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".search-wrap")) document.getElementById("search-results").hidden = true;
 });
 
+const launchCurrentQuiz = () => {
+  if (window.UnifiedQuiz && currentPath !== "README.md") {
+    window.UnifiedQuiz.open(currentPath, getChapterTitle(currentPath), activeLevel);
+  }
+};
+document.getElementById("open-quiz-btn")?.addEventListener("click", launchCurrentQuiz);
+document.getElementById("floating-quiz-btn")?.addEventListener("click", launchCurrentQuiz);
+window.addEventListener("uc-progress-updated", renderNav);
+
 document.addEventListener("keydown", (e) => {
+  if (document.getElementById("quiz-overlay") && !document.getElementById("quiz-overlay").hidden) return;
   if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
     if (e.key === "Escape") { e.target.blur(); document.getElementById("search-results").hidden = true; }
     return;
@@ -567,6 +612,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "/") { e.preventDefault(); searchInput.focus(); }
   else if (e.key.toLowerCase() === "f") { document.getElementById("focus-btn").click(); }
   else if (e.key.toLowerCase() === "m") { document.getElementById("cloze-btn").click(); }
+  else if (e.key.toLowerCase() === "t") { launchCurrentQuiz(); }
 });
 
 // Init
