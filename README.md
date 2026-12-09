@@ -106,10 +106,15 @@
   - [理論化学編 Lv1-Lv3（PDF）](pdf/01_理論化学編_Lv1-Lv3.pdf)
   - [無機化学編 Lv1-Lv3（PDF）](pdf/02_無機化学編_Lv1-Lv3.pdf)
   - [有機化学編 Lv1-Lv3・構造式図解入り（PDF）](pdf/03_有機化学編_Lv1-Lv3.pdf)
-- **🃏 Anki / Quizlet 等にインポート可能な単語カード CSV（有機化学）**
-  - [有機 Lv2 単語カード（CSV）](wordcard/organic_lv2_wordcards.csv)
-  - [有機 Lv3 単語カード（CSV）](wordcard/organic_lv3_wordcards.csv)
-  - [有機 Lv2+Lv3 統合単語カード（CSV）](wordcard/organic_lv2_lv3_wordcards.csv)
+- **🃏 両面印刷 暗記カード PDF（A4・10面・長辺とじで表裏一致）**
+  - [理論化学 暗記カード Lv2-Lv3（148枚・PDF）](wordcard/01_理論化学_暗記カード_Lv2-Lv3.pdf)
+  - [無機化学 暗記カード Lv2-Lv3（149枚・PDF）](wordcard/02_無機化学_暗記カード_Lv2-Lv3.pdf)
+  - [有機化学 暗記カード Lv2-Lv3（157枚・PDF）](wordcard/03_有機化学_暗記カード_Lv2-Lv3.pdf)
+- **📥 [wordcard-pdf](https://tyama11.github.io/wordcard-pdf/) で自由レイアウト印刷できる暗記カード CSV（計454枚）**
+  - [全3分野 統合 Lv2+Lv3（454枚・CSV）](wordcard/all_chemistry_lv2_lv3_wordcards.csv)
+  - [理論化学 Lv2+Lv3（148枚・CSV）](wordcard/theoretical_lv2_lv3_wordcards.csv)
+  - [無機化学 Lv2+Lv3（149枚・CSV）](wordcard/inorganic_lv2_lv3_wordcards.csv)
+  - [有機化学 Lv2+Lv3（157枚・CSV）](wordcard/organic_lv2_lv3_wordcards.csv)（単体：[Lv2のみ](wordcard/organic_lv2_wordcards.csv) ／ [Lv3のみ](wordcard/organic_lv3_wordcards.csv)）
 
 ---
 
