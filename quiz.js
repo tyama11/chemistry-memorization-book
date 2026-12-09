@@ -119,7 +119,7 @@
   // --- Data Helpers ---
   async function ensureDB() {
     if (quizDB) return quizDB;
-    const res = await fetch("./data/quiz_data.json?v=5");
+    const res = await fetch("./data/quiz_data.json?v=6");
     if (!res.ok) throw new Error("クイズデータの読み込みに失敗しました");
     quizDB = await res.json();
     return quizDB;
@@ -148,19 +148,15 @@
   }
 
   function buildChoices(correctItem, path, count) {
-    const entry = quizDB[path];
-    const sameChapterAnswers = (entry?.questions || []).map(x => x.a).filter(a => a !== correctItem.a);
-    let distractors = [...new Set(sameChapterAnswers)];
+    // 1. Prefer precomputed tricky distractors (confusable swaps + same-diagram nodes + high-similarity same-category answers)
+    let distractors = Array.isArray(correctItem.d)
+      ? correctItem.d.filter(x => x && x !== correctItem.a)
+      : [];
+
     if (distractors.length < count - 1) {
-      // Supplement from same domain
-      const domain = entry?.domain;
-      for (const [p, d] of Object.entries(quizDB)) {
-        if (p !== path && d.domain === domain) {
-          for (const q of d.questions) {
-            if (q.a !== correctItem.a && !distractors.includes(q.a)) distractors.push(q.a);
-          }
-        }
-      }
+      const entry = quizDB[path];
+      const fallback = (entry?.questions || []).map(x => x.a).filter(a => a !== correctItem.a && !distractors.includes(a));
+      distractors = [...distractors, ...fallback];
     }
     const picked = shuffle(distractors).slice(0, count - 1);
     const all = shuffle([correctItem.a, ...picked]);
@@ -309,7 +305,18 @@
     const rawPool = getFilteredPool(state.chapterPath, state.lvFilter);
     if (rawPool.length < 2) return;
     state.mode = mode;
-    state.pool = mode === "normal" ? shuffle(rawPool).slice(0, Math.min(10, rawPool.length)) : shuffle(rawPool);
+
+    // Mix diagram blank-fill questions and Q&A nicely so players get variety like mitosis-master
+    const diagQs = shuffle(rawPool.filter(x => x.type === "diagram"));
+    const qaQs = shuffle(rawPool.filter(x => x.type !== "diagram"));
+    if (mode === "normal") {
+      const takeDiag = Math.min(3, diagQs.length);
+      const takeQa = Math.min(10 - takeDiag, qaQs.length);
+      state.pool = shuffle([...diagQs.slice(0, takeDiag), ...qaQs.slice(0, takeQa)]);
+    } else {
+      state.pool = shuffle(rawPool);
+    }
+
     state.currentIdx = 0;
     state.score = 0;
     state.streak = 0;
@@ -354,9 +361,12 @@
     renderQuestion();
   }
 
-  function renderQuestion() {
+  let quizMermaidSeq = 0;
+
+  async function renderQuestion() {
     const ov = getOverlay();
     const isOni = state.mode === "oni";
+    const isDiag = state.currentQ.type === "diagram" && state.currentQ.diagram;
     const lvLabel = { lv1: "Lv1 基礎", lv2: "Lv2 共通テスト", lv3: "Lv3 2次試験", all: "総合" }[state.currentQ.lv] || "";
     const pct = isOni ? Math.max(0, (state.timeLeft / ONI_DURATION) * 100) : ((state.currentIdx) / state.pool.length) * 100;
 
@@ -378,13 +388,14 @@
 
         <div class="quiz-progress-track"><div class="quiz-progress-fill ${isOni ? "oni" : ""}" style="width:${pct}%"></div></div>
 
-        <div class="quiz-play-split">
+        <div class="quiz-play-split ${isDiag ? "has-diagram" : ""}">
           <div class="quiz-q-pane">
             <div class="quiz-q-meta">
               <span class="quiz-lv-tag ${state.currentQ.lv}">${lvLabel}</span>
-              <span class="quiz-mode-tag">${isOni ? "👹 おに（3択・60秒TA）" : "🧪 ふつう（4択演習）"}</span>
+              <span class="quiz-mode-tag">${isDiag ? "🗺️ 図の空欄穴埋め" : (isOni ? "👹 おに（3択・60秒TA）" : "🧪 ふつう（4択）")}</span>
             </div>
             <div class="quiz-q-text" id="quiz-q-text">${state.currentQ.q}</div>
+            ${isDiag ? `<div class="quiz-diagram-box" id="quiz-diagram-box">図を描画中...</div>` : ""}
             <div class="quiz-feedback" id="quiz-feedback" hidden></div>
           </div>
 
@@ -410,6 +421,19 @@
       btn.onclick = () => handleAnswer(Number(btn.dataset.idx));
     });
     renderMath(ov);
+
+    if (isDiag) {
+      const box = document.getElementById("quiz-diagram-box");
+      try {
+        const mermaid = window.__mermaid || (window.__mermaidReady ? await window.__mermaidReady : null);
+        if (mermaid && box) {
+          const { svg } = await mermaid.render(`qmmd-${++quizMermaidSeq}`, state.currentQ.diagram);
+          if (box.isConnected) box.innerHTML = svg;
+        }
+      } catch (err) {
+        if (box) box.textContent = "図の描画をスキップしました";
+      }
+    }
   }
 
   function handleAnswer(idx) {

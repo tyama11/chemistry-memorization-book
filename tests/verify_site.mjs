@@ -135,16 +135,25 @@ test("5. 全25ファイルの相対リンク・画像リンクにリンク切れ
   assert.deepEqual(broken, [], `リンク切れが検出されました:\n${broken.join("\n")}`);
 });
 
-test("6. 全24章のクイズデータ(quiz_data.json)が揃い、かんたんモードが存在しないこと", () => {
+test("6. 全24章のクイズデータ(quiz_data.json)が揃い、図穴埋め＆類似ダミーを含み、かんたんモードが存在しないこと", () => {
   const db = JSON.parse(fs.readFileSync(path.join(ROOT, "data/quiz_data.json"), "utf8"));
   const keys = Object.keys(db);
   assert.equal(keys.length, 24, `24章分のクイズがあること（現在 ${keys.length} 章）`);
   let total = 0;
+  let diagCount = 0;
   for (const [k, v] of Object.entries(db)) {
     assert.ok(Array.isArray(v.questions) && v.questions.length >= 5, `${k} の問題数が少なすぎます: ${v.questions?.length}`);
+    for (const q of v.questions) {
+      assert.ok(Array.isArray(q.d) && q.d.length >= 3, `${k} の問題に十分な類似ダミーがありません`);
+      if (q.type === "diagram") {
+        assert.ok(q.diagram && q.diagram.includes("❓"), `${k} の図問題に空欄マーカーがありません`);
+        diagCount += 1;
+      }
+    }
     total += v.questions.length;
   }
-  assert.ok(total >= 600, `総問題数が600問以上あること（現在 ${total} 問）`);
+  assert.ok(total >= 800, `総問題数が800問以上あること（現在 ${total} 問）`);
+  assert.ok(diagCount >= 150, `図穴埋め問題が150問以上あること（現在 ${diagCount} 問）`);
 
   const quizJs = fs.readFileSync(path.join(ROOT, "quiz.js"), "utf8");
   assert.equal(quizJs.includes("かんたん"), false, "「かんたん」モードは除外する仕様です");
@@ -159,9 +168,10 @@ test("7. index.html / app.js / quiz.js の主要DOM ID とキャッシュバー�
   for (const id of ["floating-quiz-btn", "open-quiz-btn", "progress-summary", "nav-tree", "markdown-body", "toc-list"]) {
     assert.ok(html.includes(`id="${id}"`), `index.html に id="${id}" が存在しません`);
   }
-  assert.match(html, /style\.css\?v=5/);
-  assert.match(html, /quiz\.js\?v=5/);
-  assert.match(html, /app\.js\?v=5/);
+  assert.match(html, /style\.css\?v=6/);
+  assert.match(html, /quiz\.js\?v=6/);
+  assert.match(html, /app\.js\?v=6/);
+  assert.equal(appJs.includes("setupEndOfChapterReaction"), true, "読了リアクションが実装されていません");
   assert.equal(css.includes("backdrop-filter"), false, "重い backdrop-filter が残っています");
   assert.equal(css.includes("content-visibility: auto"), true, "content-visibility: auto が設定されていません");
   assert.equal(appJs.includes("renderedCache"), true, "レンダリング済みHTMLキャッシュがありません");

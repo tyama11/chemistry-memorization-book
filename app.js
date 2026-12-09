@@ -118,6 +118,7 @@ let pageHistory = [];
 const pageCache = new Map();       // raw markdown cache
 const renderedCache = new Map();   // rendered DOM HTML cache (includes KaTeX + Mermaid SVGs)
 let activeMermaidObserver = null;
+let activeEndObserver = null;
 let mermaidSeq = 0;
 
 // Resolve relative markdown paths safely
@@ -299,6 +300,59 @@ function buildTOC(container) {
   });
 }
 
+function setupEndOfChapterReaction(body, targetPath) {
+  if (activeEndObserver) {
+    activeEndObserver.disconnect();
+    activeEndObserver = null;
+  }
+  const floatBtn = document.getElementById("floating-quiz-btn");
+  if (floatBtn) {
+    floatBtn.classList.remove("ready-pulse");
+    floatBtn.textContent = "🧪 この章のテスト";
+  }
+  const existing = body.querySelector("#end-of-chapter-card");
+  if (existing) existing.remove();
+  if (targetPath === "README.md") return;
+
+  const card = document.createElement("div");
+  card.id = "end-of-chapter-card";
+  card.className = "end-of-chapter-card";
+  const prog = window.UnifiedQuiz ? window.UnifiedQuiz.getProgress()[targetPath] : null;
+  const statusText = prog?.cleared ? "✅ クリア済み — 60秒TAで記録更新に挑戦！" : "🎉 ここまで読了！記憶が新しいうちにテストで定着させよう";
+  card.innerHTML = `
+    <div class="eoc-title">${statusText}</div>
+    <div class="eoc-actions">
+      <button class="eoc-btn primary" id="eoc-quiz-btn">🧪 この章のテストを解く</button>
+      <button class="eoc-btn cheat" id="eoc-cheat-btn">⚡ 暗記チートシートへ</button>
+    </div>
+  `;
+  body.appendChild(card);
+
+  card.querySelector("#eoc-quiz-btn").onclick = launchCurrentQuiz;
+  card.querySelector("#eoc-cheat-btn").onclick = () => {
+    const cs = targetPath.startsWith("theoretical/") ? "theoretical/07_theoretical_cheatsheet.md"
+      : targetPath.startsWith("inorganic/") ? "inorganic/07_inorganic_cheatsheet.md"
+      : targetPath.startsWith("organic/") ? "organic/08_quick_reference_cheatsheet.md"
+      : "00_unified_principles.md";
+    location.hash = `#${cs}`;
+  };
+
+  if ("IntersectionObserver" in window && floatBtn) {
+    activeEndObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          floatBtn.classList.add("ready-pulse");
+          floatBtn.textContent = "🎉 読了！今すぐテストへ →";
+        } else {
+          floatBtn.classList.remove("ready-pulse");
+          floatBtn.textContent = "🧪 この章のテスト";
+        }
+      }
+    }, { threshold: 0.25 });
+    activeEndObserver.observe(card);
+  }
+}
+
 function bindInteractiveElements(body) {
   // Cloze mode tap-to-reveal (event delegation = 1 listener instead of hundreds)
   body.onclick = (e) => {
@@ -356,8 +410,8 @@ function observeMermaidSlots(body, targetPath, mermaidBlocks) {
       // Update rendered cache once all slots on page are rendered
       if (body.querySelectorAll(".mermaid-slot").length === 0) {
         const clone = body.cloneNode(true);
-        const banner = clone.querySelector("#lv-filter-banner");
-        if (banner) banner.remove();
+        clone.querySelector("#lv-filter-banner")?.remove();
+        clone.querySelector("#end-of-chapter-card")?.remove();
         renderedCache.set(targetPath, clone.innerHTML);
       }
     } catch (err) {
@@ -402,6 +456,7 @@ async function renderPage(rawPath, pushHistory = true) {
     buildTOC(body);
     applyLevelFilter();
     bindInteractiveElements(body);
+    setupEndOfChapterReaction(body, targetPath);
     if (anchor) {
       const targetEl = document.getElementById(anchor);
       if (targetEl) targetEl.scrollIntoView({ behavior: "auto" });
@@ -511,12 +566,13 @@ async function renderPage(rawPath, pushHistory = true) {
     }
 
     bindInteractiveElements(body);
+    setupEndOfChapterReaction(body, targetPath);
 
     // If no mermaid blocks, cache rendered HTML immediately; otherwise cache after lazy render completes
     if (mermaidBlocks.length === 0) {
       const clone = body.cloneNode(true);
-      const banner = clone.querySelector("#lv-filter-banner");
-      if (banner) banner.remove();
+      clone.querySelector("#lv-filter-banner")?.remove();
+      clone.querySelector("#end-of-chapter-card")?.remove();
       renderedCache.set(targetPath, clone.innerHTML);
     } else {
       observeMermaidSlots(body, targetPath, mermaidBlocks);
