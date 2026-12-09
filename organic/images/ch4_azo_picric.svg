@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 180" width="650" height="180" style="background:#ffffff; font-family:'Hiragino Sans','Noto Sans JP',sans-serif;">
+<text x="175" y="26" font-size="15" fill="#ea580c" text-anchor="middle" font-weight="bold">p-ヒドロキシアゾベンゼン (橙赤色)</text>
+<polygon points="80.0,70.0 106.0,85.0 106.0,115.0 80.0,130.0 54.0,115.0 54.0,85.0" fill="none" stroke="#1f2937" stroke-width="2.2"/>
+<circle cx="80.0" cy="100.0" r="16.8" fill="none" stroke="#1f2937" stroke-width="1.8"/>
+<line x1="110.0" y1="100.0" x2="138.0" y2="100.0" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+<text x="148" y="105" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">N</text>
+<line x1="158.0" y1="97.0" x2="188.0" y2="97.0" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="158.0" y1="103.0" x2="188.0" y2="103.0" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+<text x="198" y="105" font-size="15" fill="#2563eb" text-anchor="middle" font-weight="bold">N</text>
+<line x1="208.0" y1="100.0" x2="236.0" y2="100.0" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+<polygon points="266.0,70.0 292.0,85.0 292.0,115.0 266.0,130.0 240.0,115.0 240.0,85.0" fill="none" stroke="#1f2937" stroke-width="2.2"/>
+<circle cx="266.0" cy="100.0" r="16.8" fill="none" stroke="#1f2937" stroke-width="1.8"/>
+<line x1="296.0" y1="100.0" x2="318.0" y2="100.0" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+<text x="335" y="105" font-size="15" fill="#dc2626" text-anchor="middle" font-weight="bold">OH</text>
+<line x1="370.0" y1="15.0" x2="370.0" y2="175.0" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
+<text x="510" y="26" font-size="14" fill="#ca8a04" text-anchor="middle" font-weight="bold">ピクリン酸 (2,4,6-トリニトロフェノール)</text>
+<polygon points="510.0,73.0 537.7,89.0 537.7,121.0 510.0,137.0 482.3,121.0 482.3,89.0" fill="none" stroke="#1f2937" stroke-width="2.2"/>
+<circle cx="510.0" cy="105.0" r="17.9" fill="none" stroke="#1f2937" stroke-width="1.8"/>
+<line x1="510.0" y1="73.0" x2="510.0" y2="54.0" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+<text x="510" y="50" font-size="14" fill="#dc2626" text-anchor="middle" font-weight="bold">OH</text>
+<line x1="538.0" y1="89.0" x2="558.0" y2="78.0" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+<text x="578" y="78" font-size="14" fill="#b45309" text-anchor="middle" font-weight="bold">NO₂</text>
+<line x1="482.0" y1="89.0" x2="462.0" y2="78.0" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+<text x="442" y="78" font-size="14" fill="#b45309" text-anchor="middle" font-weight="bold">NO₂</text>
+<line x1="510.0" y1="137.0" x2="510.0" y2="154.0" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+<text x="510" y="169" font-size="14" fill="#b45309" text-anchor="middle" font-weight="bold">NO₂</text>
+</svg>

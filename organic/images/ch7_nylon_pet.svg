@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 185" width="560" height="185" style="background:#ffffff; font-family:'Hiragino Sans','Noto Sans JP',sans-serif;">
-<text x="280" y="24" font-size="14" fill="#1e40af" text-anchor="middle" font-weight="bold">ナイロン66 (ポリアミド：-NH-CO-)</text>
-<text x="280" y="56" font-size="14" fill="#0f172a" text-anchor="middle" font-weight="bold">-[- NH - (CH₂)₆ - NH - CO - (CH₂)₄ - CO -]ₙ-</text>
-<line x1="20" y1="80" x2="540" y2="80" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round"/>
-<text x="280" y="108" font-size="14" fill="#047857" text-anchor="middle" font-weight="bold">PET / ポリエチレンテレフタラート (ポリエステル：-COO-)</text>
-<polygon points="240.0,126.0 259.1,137.0 259.1,159.0 240.0,170.0 220.9,159.0 220.9,137.0" fill="none" stroke="#1f2937" stroke-width="2"/>
-<circle cx="240" cy="148" r="12.8" fill="none" stroke="#1f2937" stroke-width="1.8"/>
-<text x="145" y="153" font-size="13" fill="#111827" text-anchor="middle" font-weight="bold">-[- O - CH₂CH₂ - O - CO -</text>
-<text x="335" y="153" font-size="13" fill="#111827" text-anchor="middle" font-weight="bold">- CO -]ₙ-</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 195" width="590" height="195" style="background:#ffffff; font-family:'Hiragino Sans','Noto Sans JP',sans-serif;">
+<text x="295" y="26" font-size="15" fill="#1e40af" text-anchor="middle" font-weight="bold">ナイロン66 (ポリアミド：-NH-CO-)</text>
+<text x="295" y="60" font-size="15" fill="#0f172a" text-anchor="middle" font-weight="bold">-[- NH - (CH₂)₆ - NH - CO - (CH₂)₄ - CO -]ₙ-</text>
+<line x1="20.0" y1="84.0" x2="570.0" y2="84.0" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
+<text x="295" y="112" font-size="15" fill="#047857" text-anchor="middle" font-weight="bold">PET / ポリエチレンテレフタラート (ポリエステル：-COO-)</text>
+<polygon points="265.0,130.0 285.8,142.0 285.8,166.0 265.0,178.0 244.2,166.0 244.2,142.0" fill="none" stroke="#1f2937" stroke-width="2.2"/>
+<circle cx="265.0" cy="154.0" r="13.4" fill="none" stroke="#1f2937" stroke-width="1.8"/>
+<text x="145" y="160" font-size="15" fill="#111827" text-anchor="middle" font-weight="bold">-[- O - CH₂CH₂ - O - CO -</text>
+<text x="365" y="160" font-size="15" fill="#111827" text-anchor="middle" font-weight="bold">- CO -]ₙ-</text>
 </svg>

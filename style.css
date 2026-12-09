@@ -232,14 +232,31 @@ html, body {
 }
 .markdown-body pre code { background: transparent; color: inherit; padding: 0; }
 
+.markdown-body .mermaid {
+  text-align: center; margin: 18px 0; padding: 14px;
+  background: #fff; border: 1px solid var(--border); border-radius: 10px;
+  overflow-x: auto; cursor: zoom-in;
+}
+.markdown-body .mermaid svg {
+  max-width: none; height: auto;
+}
 .markdown-body img {
   max-width: 100%; height: auto; display: block; margin: 16px auto;
   border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: #fff;
+  cursor: zoom-in;
 }
-
-.markdown-body .mermaid {
-  text-align: center; margin: 18px 0; padding: 12px;
-  background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow-x: auto;
+.diagram-modal {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.diagram-modal-inner {
+  background: #fff; border-radius: 12px; padding: 20px;
+  max-width: 95vw; max-height: 92vh; overflow: auto;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+}
+.diagram-modal-inner svg, .diagram-modal-inner img {
+  min-width: 600px; max-width: none; height: auto; display: block;
 }
 
 .markdown-body details {

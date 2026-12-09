@@ -6,7 +6,7 @@
   <title>Unified Chemistry — 5大統一原理×3分野貫通 大学受験化学参考書</title>
   <meta name="description" content="やる気のある優秀な高校生向け。5大統一原理で理論・無機・有機を貫通し、暗記を論理で圧縮する大学受験化学参考書（新課程対応・Lv1〜Lv3）。">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="./style.css?v=1">
+  <link rel="stylesheet" href="./style.css?v=2">
 </head>
 <body>
   <!-- Top Bar -->
@@ -84,11 +84,12 @@
     mermaid.initialize({
       startOnLoad: false,
       theme: 'default',
+      themeVariables: { fontSize: '15px' },
       securityLevel: 'loose',
-      flowchart: { useMaxWidth: true, htmlLabels: true }
+      flowchart: { useMaxWidth: false, htmlLabels: true, nodeSpacing: 36, rankSpacing: 44 }
     });
     window.__mermaid = mermaid;
   </script>
-  <script src="./app.js?v=1"></script>
+  <script src="./app.js?v=2"></script>
 </body>
 </html>

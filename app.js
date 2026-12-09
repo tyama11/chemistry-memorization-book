@@ -286,16 +286,52 @@ async function renderPage(rawPath, pushHistory = true) {
       pageCache.set(targetPath, md);
     }
 
-    // Extract mermaid blocks before marked parsing
+    // 1. Extract mermaid blocks before marked parsing
     const mermaidBlocks = [];
-    const mdProtected = md.replace(/```mermaid\r?\n([\s\S]*?)```/g, (_, code) => {
+    let mdProtected = md.replace(/```mermaid\r?\n([\s\S]*?)```/g, (_, code) => {
       const i = mermaidBlocks.length;
       mermaidBlocks.push(code.trim());
       return `\n\n<div class="mermaid-slot" data-idx="${i}"></div>\n\n`;
     });
 
+    // 2. Protect LaTeX math ($$...$$ and $...$) from marked.js (prevents _ from becoming <em>)
+    const mathBlocks = [];
+    const protectMath = (src) => {
+      // Skip fenced code blocks & inline code
+      const codeSlots = [];
+      let s = src.replace(/```[\s\S]*?```|`[^`\n]+`/g, (m) => {
+        const idx = codeSlots.length;
+        codeSlots.push(m);
+        return `@@CODE_SLOT_${idx}@@`;
+      });
+      // Block math $$...$$
+      s = s.replace(/\$\$([\s\S]+?)\$\$/g, (m) => {
+        const idx = mathBlocks.length;
+        mathBlocks.push(m);
+        return `@@MATH_SLOT_${idx}@@`;
+      });
+      // Inline math $...$ (non-greedy, single line, not escaped \$)
+      s = s.replace(/(?<!\\)\$(?!\$)([^$\n]+?)(?<!\\)\$/g, (m) => {
+        const idx = mathBlocks.length;
+        mathBlocks.push(m);
+        return `@@MATH_SLOT_${idx}@@`;
+      });
+      // Restore code slots before marked
+      s = s.replace(/@@CODE_SLOT_(\d+)@@/g, (_, i) => codeSlots[Number(i)]);
+      return s;
+    };
+
+    mdProtected = protectMath(mdProtected);
+
     marked.setOptions({ gfm: true, breaks: false });
-    body.innerHTML = marked.parse(mdProtected);
+    let renderedHtml = marked.parse(mdProtected);
+
+    // Restore math slots safely (HTML-escape < and > inside math so HTML parser doesn't eat them)
+    renderedHtml = renderedHtml.replace(/@@MATH_SLOT_(\d+)@@/g, (_, i) => {
+      return mathBlocks[Number(i)].replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    });
+
+    body.innerHTML = renderedHtml;
 
     // Fix relative links and images
     body.querySelectorAll("a[href]").forEach(a => {
@@ -371,6 +407,22 @@ async function renderPage(rawPath, pushHistory = true) {
           st.classList.toggle("revealed");
         }
       });
+    });
+
+    // Click-to-zoom lightbox for Mermaid diagrams & structural formula SVGs
+    const openModal = (node) => {
+      const modal = document.createElement("div");
+      modal.className = "diagram-modal";
+      const inner = document.createElement("div");
+      inner.className = "diagram-modal-inner";
+      inner.appendChild(node.cloneNode(true));
+      modal.appendChild(inner);
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.remove(); });
+      document.body.appendChild(modal);
+    };
+    body.querySelectorAll(".mermaid, img").forEach(el => {
+      el.title = "クリックで拡大表示";
+      el.addEventListener("click", () => openModal(el));
     });
 
     if (anchor) {
