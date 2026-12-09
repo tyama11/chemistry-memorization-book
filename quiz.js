@@ -92,10 +92,34 @@
     return { rank: "C", title: "🧪 挑戦者" };
   }
 
+  // --- Cheatsheet Link Mapping ---
+  const CHEATSHEET_MAP = {
+    theoretical: { path: "theoretical/07_theoretical_cheatsheet.md", label: "⚡ 理論 暗記チートシート" },
+    inorganic: { path: "inorganic/07_inorganic_cheatsheet.md", label: "⚡ 無機 暗記チートシート" },
+    organic: { path: "organic/08_quick_reference_cheatsheet.md", label: "⚡ 有機 暗記チートシート" },
+    core: { path: "00_unified_principles.md", label: "⚡ 5大統一原理マップ" }
+  };
+
+  function getCheatsheetForChapter(path) {
+    const domain = quizDB?.[path]?.domain || "core";
+    return CHEATSHEET_MAP[domain] || CHEATSHEET_MAP.core;
+  }
+
+  function jumpToCheatsheet(path) {
+    const cs = getCheatsheetForChapter(path);
+    closeQuiz();
+    location.hash = `#${cs.path}`;
+  }
+
+  function getOverallClearedCount() {
+    const all = loadProgress();
+    return Object.values(all).filter(v => v && v.cleared).length;
+  }
+
   // --- Data Helpers ---
   async function ensureDB() {
     if (quizDB) return quizDB;
-    const res = await fetch("./data/quiz_data.json?v=3");
+    const res = await fetch("./data/quiz_data.json?v=5");
     if (!res.ok) throw new Error("クイズデータの読み込みに失敗しました");
     quizDB = await res.json();
     return quizDB;
@@ -192,37 +216,46 @@
     const pool = getFilteredPool(state.chapterPath, state.lvFilter);
     const normalCount = Math.min(10, pool.length);
     const rankInfo = prog.bestOni > 0 ? getOniRank(prog.bestOni) : null;
+    const cs = getCheatsheetForChapter(state.chapterPath);
+    const clearedTotal = getOverallClearedCount();
+    const remainTotal = Math.max(0, 24 - clearedTotal);
+    const motiveLine = remainTotal === 0
+      ? "🏆 全24章制覇！あとは60秒TAで記録更新を狙おう。"
+      : `🔥 全24章中 ${clearedTotal}章クリア（残り ${remainTotal}章）— まずは1セットで ✅ を増やそう。`;
 
     ov.innerHTML = `
       <div class="quiz-shell">
         <header class="quiz-header">
-          <button class="quiz-nav-btn" id="quiz-close-btn">📖 参考書に戻る</button>
+          <button class="quiz-nav-btn" id="quiz-close-btn">📖 ページに戻る</button>
           <div class="quiz-header-title">${state.chapterTitle}</div>
-          <button class="quiz-nav-btn" id="quiz-mute-btn">${muted ? "🔇 音OFF" : "🔊 音ON"}</button>
+          <div style="display:flex;gap:6px;">
+            <button class="quiz-nav-btn cheat" id="quiz-cheat-top-btn">${cs.label}</button>
+            <button class="quiz-nav-btn" id="quiz-mute-btn">${muted ? "🔇" : "🔊"}</button>
+          </div>
         </header>
 
         <div class="quiz-home-body">
           <div class="quiz-home-left">
             <div class="quiz-badge-row">
-              <span class="quiz-status-pill ${prog.cleared ? "cleared" : ""}">${prog.cleared ? "✅ この章クリア済み" : "📝 未クリア"}</span>
-              ${rankInfo ? `<span class="quiz-title-pill">称号：${rankInfo.title}（👹 ${prog.bestOni}問）</span>` : ""}
+              <span class="quiz-status-pill ${prog.cleared ? "cleared" : ""}">${prog.cleared ? "✅ クリア済み" : "📝 未クリア"}</span>
+              ${rankInfo ? `<span class="quiz-title-pill">${rankInfo.title}（👹 ${prog.bestOni}問）</span>` : ""}
             </div>
             <h2 class="quiz-home-h1">${state.chapterTitle}</h2>
-            <p class="quiz-home-sub">収録問題数：<strong>${pool.length}問</strong>（現在の出題レベル範囲）</p>
+            <p class="quiz-motive-line">${motiveLine}</p>
 
             <div class="quiz-lv-bar" role="group" aria-label="出題レベル">
-              <span class="quiz-lv-label">出題範囲：</span>
+              <span class="quiz-lv-label">出題（${pool.length}問）：</span>
               ${[["all","全Lv"],["lv1","Lv1"],["lv2","Lv2"],["lv3","Lv3"],["lv23","Lv2+3"]].map(([k,l]) =>
                 `<button class="quiz-lv-btn ${state.lvFilter===k?"active":""}" data-qlv="${k}">${l}</button>`
               ).join("")}
             </div>
 
             <div class="quiz-rules">
-              <div class="quiz-rules-title">📜 テストのルール</div>
+              <div class="quiz-rules-title">⚡ 最速クリアの流れ</div>
               <ul>
-                <li><strong>🧪 ふつう（確認テスト）</strong>：4択で ${normalCount}問 を全問突破すると目次に <strong>✅ クリア印</strong> が付き、<strong>👹 おに</strong> が解放されます。</li>
-                <li><strong>👹 おに（60秒タイムアタック）</strong>：3択で60秒間に何問解けるか挑戦！ミスで <strong>-5秒</strong>、5連続正解ごとに <strong>+3秒</strong> ボーナス。</li>
-                <li>キーボードの <strong>1 / 2 / 3（ふつうは4まで）</strong> キーで爆速回答できます。</li>
+                <li><strong>🧪 ふつう（4択・${normalCount}問）</strong>：突破で目次に <strong>✅</strong> ＆ <strong>👹 おに</strong> 解放。</li>
+                <li><strong>👹 おに（60秒TA・3択）</strong>：ミス <strong>-5秒</strong>、5連続正解で <strong>+3秒</strong>。<code>1</code>〜<code>3</code> キーで即答。</li>
+                <li>迷った項目は右上の <strong>${cs.label}</strong> で即確認してリトライ。</li>
               </ul>
             </div>
           </div>
@@ -232,7 +265,7 @@
               <span class="mode-icon">🧪</span>
               <span class="mode-info">
                 <strong>ふつう（4択・${normalCount}問）</strong>
-                <small>じっくり確認テスト。クリアで目次に ✅ 印＆おに解放！</small>
+                <small>クリアで目次に ✅ 印＆おに解放</small>
               </span>
             </button>
 
@@ -240,8 +273,12 @@
               <span class="mode-icon">${prog.oniUnlocked ? "👹" : "🔒"}</span>
               <span class="mode-info">
                 <strong>おに（60秒TA・3択）</strong>
-                <small>${prog.oniUnlocked ? `制限時間60秒の高速3択バトル！（ベスト：${prog.bestOni}問）` : "「ふつう」をクリアすると解放されます"}</small>
+                <small>${prog.oniUnlocked ? `ベスト：${prog.bestOni}問 — 高速3択で完全定着` : "「ふつう」をクリアすると解放"}</small>
               </span>
+            </button>
+
+            <button class="quiz-cheat-card-btn" id="quiz-cheat-home-btn">
+              <span>${cs.label} で直前チェック →</span>
             </button>
           </div>
         </div>
@@ -249,6 +286,8 @@
     `;
 
     ov.querySelector("#quiz-close-btn").onclick = closeQuiz;
+    ov.querySelector("#quiz-cheat-top-btn").onclick = () => jumpToCheatsheet(state.chapterPath);
+    ov.querySelector("#quiz-cheat-home-btn").onclick = () => jumpToCheatsheet(state.chapterPath);
     ov.querySelector("#quiz-mute-btn").onclick = () => {
       muted = !muted;
       localStorage.setItem("uc_quiz_muted", muted ? "1" : "0");
@@ -425,12 +464,14 @@
           setTimeout(renderResult, 450);
         }
       } else {
-        // Normal mode: show correct answer, then move on with button or click
+        // Normal mode: show correct answer + cheatsheet quick jump
         state.locked = true;
         correctCard.classList.add("correct");
+        const cs = getCheatsheetForChapter(state.chapterPath);
         fb.hidden = false;
         fb.className = "quiz-feedback ng";
-        fb.innerHTML = `❌ 不正解 — 正解は <strong>${state.correctChoiceIdx + 1}</strong> です。<button class="quiz-next-btn" id="quiz-next-btn">次の問題へ →</button>`;
+        fb.innerHTML = `<span>❌ 正解は <strong>${state.correctChoiceIdx + 1}</strong></span><div style="display:flex;gap:6px;"><button class="quiz-nav-btn cheat" id="quiz-wrong-cheat-btn">${cs.label}</button><button class="quiz-next-btn" id="quiz-next-btn">次へ →</button></div>`;
+        document.getElementById("quiz-wrong-cheat-btn").onclick = () => jumpToCheatsheet(state.chapterPath);
         document.getElementById("quiz-next-btn").onclick = () => {
           state.currentIdx += 1;
           nextQuestion();
@@ -457,10 +498,17 @@
     }
 
     const rank = isOni ? getOniRank(state.score) : null;
+    const cs = getCheatsheetForChapter(state.chapterPath);
+    const clearedTotal = getOverallClearedCount();
+    const remainTotal = Math.max(0, 24 - clearedTotal);
+    const nextMotive = remainTotal === 0
+      ? "🏆 全24章クリア達成！"
+      : `🔥 達成：${clearedTotal} / 24章（あと ${remainTotal}章）`;
+
     ov.innerHTML = `
       <div class="quiz-shell">
         <header class="quiz-header">
-          <button class="quiz-nav-btn" id="quiz-close-btn">📖 参考書に戻る</button>
+          <button class="quiz-nav-btn" id="quiz-close-btn">📖 ページに戻る</button>
           <div class="quiz-header-title">${state.chapterTitle} — 結果</div>
           <button class="quiz-nav-btn" id="quiz-home-btn">🏠 モード選択</button>
         </header>
@@ -468,19 +516,20 @@
         <div class="quiz-result-body">
           ${isOni ? `
             <div class="result-rank-badge rank-${rank.rank}">RANK ${rank.rank}</div>
-            <h2 class="result-title">称号：${rank.title}</h2>
+            <h2 class="result-title">${rank.title}</h2>
             <p class="result-stat">60秒スコア：<strong>${state.score} 問正解</strong>（最大連続：${state.maxStreak} ／ ミス：${state.mistakes}）</p>
           ` : `
             <div class="result-rank-badge rank-clear">✅ CLEAR!</div>
-            <h2 class="result-title">${state.chapterTitle} をクリア！</h2>
-            <p class="result-stat">目次に <strong>✅ クリア印</strong> がつきました！（正答数：${state.score} / ${state.pool.length} 問）</p>
-            ${unlockedNow ? `<div class="unlock-banner">✨ どこかでとびらがひらいたようだ…！ <strong>👹 おにモード（60秒TA）</strong> が解放されました！</div>` : ""}
+            <h2 class="result-title">${state.chapterTitle} クリア！</h2>
+            <p class="result-stat">目次に <strong>✅</strong> がつきました（${state.score} / ${state.pool.length} 問正解）｜ ${nextMotive}</p>
+            ${unlockedNow ? `<div class="unlock-banner">✨ どこかでとびらがひらいたようだ…！ <strong>👹 おに（60秒TA）</strong> 解放！</div>` : ""}
           `}
 
           <div class="result-actions">
-            <button class="quiz-mode-btn normal" id="retry-btn">🔄 もう一度挑戦</button>
-            ${(!isOni) ? `<button class="quiz-mode-btn oni" id="go-oni-btn">👹 おにモードに挑戦！</button>` : ""}
-            <button class="quiz-nav-btn big" id="back-book-btn">📖 参考書に戻る</button>
+            <button class="quiz-mode-btn normal" id="retry-btn">🔄 もう一度</button>
+            ${(!isOni) ? `<button class="quiz-mode-btn oni" id="go-oni-btn">👹 おにに挑戦</button>` : ""}
+            <button class="quiz-nav-btn big cheat" id="result-cheat-btn">${cs.label}で復習</button>
+            <button class="quiz-nav-btn big" id="back-book-btn">📖 ページに戻る</button>
           </div>
         </div>
       </div>
@@ -489,6 +538,7 @@
     ov.querySelector("#quiz-close-btn").onclick = closeQuiz;
     ov.querySelector("#back-book-btn").onclick = closeQuiz;
     ov.querySelector("#quiz-home-btn").onclick = renderHome;
+    ov.querySelector("#result-cheat-btn").onclick = () => jumpToCheatsheet(state.chapterPath);
     ov.querySelector("#retry-btn").onclick = () => startGame(state.mode);
     const goOni = ov.querySelector("#go-oni-btn");
     if (goOni) goOni.onclick = () => startGame("oni");

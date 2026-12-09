@@ -159,13 +159,19 @@ test("7. index.html / app.js / quiz.js の主要DOM ID とキャッシュバー�
   for (const id of ["floating-quiz-btn", "open-quiz-btn", "progress-summary", "nav-tree", "markdown-body", "toc-list"]) {
     assert.ok(html.includes(`id="${id}"`), `index.html に id="${id}" が存在しません`);
   }
-  assert.match(html, /style\.css\?v=4/);
-  assert.match(html, /quiz\.js\?v=4/);
-  assert.match(html, /app\.js\?v=4/);
+  assert.match(html, /style\.css\?v=5/);
+  assert.match(html, /quiz\.js\?v=5/);
+  assert.match(html, /app\.js\?v=5/);
   assert.equal(css.includes("backdrop-filter"), false, "重い backdrop-filter が残っています");
   assert.equal(css.includes("content-visibility: auto"), true, "content-visibility: auto が設定されていません");
   assert.equal(appJs.includes("renderedCache"), true, "レンダリング済みHTMLキャッシュがありません");
   assert.equal(appJs.includes("IntersectionObserver"), true, "Mermaidの遅延描画(IntersectionObserver)がありません");
   const idxSize = fs.statSync(path.join(ROOT, "data/search_index.json")).size;
   assert.ok(idxSize < 100 * 1024, `search_index.json が大きすぎます: ${idxSize} bytes`);
+
+  const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+  const quizJs = fs.readFileSync(path.join(ROOT, "quiz.js"), "utf8");
+  assert.equal(readme.includes("優秀な高校生"), false, "不要な対象者表現が残っています");
+  assert.equal(html.includes("優秀な高校生"), false, "index.htmlに不要な対象者表現が残っています");
+  assert.equal(quizJs.includes("CHEATSHEET_MAP"), true, "章別テストと暗記チートシートの連携がありません");
 });

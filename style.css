@@ -508,3 +508,18 @@ body.cloze-mode .markdown-body blockquote.principle-box strong {
   .quiz-home-body, .quiz-play-split { grid-template-columns: 1fr; padding: 18px 14px; gap: 18px; }
   .floating-quiz-btn { right: 14px; bottom: 16px; padding: 11px 16px; font-size: 13.5px; }
 }
+
+/* --- Cheatsheet Quick Jump & Simple Motivation --- */
+.quiz-nav-btn.cheat {
+  background: #fef3c7; color: #92400e; border-color: #f59e0b;
+}
+.quiz-nav-btn.cheat:hover { background: #fde68a; }
+.quiz-motive-line {
+  font-size: 14.5px; font-weight: 700; color: #1e40af; margin: 0 0 16px;
+}
+.quiz-cheat-card-btn {
+  border: 2px solid #f59e0b; background: #fffbeb; color: #92400e;
+  border-radius: 18px; padding: 14px 18px; font-size: 14.5px; font-weight: 800;
+  cursor: pointer; text-align: center; transition: transform 0.15s, background 0.15s;
+}
+.quiz-cheat-card-btn:hover { background: #fef3c7; transform: translateY(-1px); }
