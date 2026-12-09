@@ -101,10 +101,11 @@
 
 ## 📦 学習補助ファイル（PDF版 ＆ 単語カード CSV）
 
-- **📄 印刷・タブレット閲覧用 PDF（分野別フル収録）**
+- **📄 印刷・タブレット閲覧用 PDF（最新版・構造式＆図解フル収録）**
+  - [序章・融合思考編：5大統一原理と最強のWhy（PDF）](pdf/00_序章・融合思考編_5大統一原理と最強のWhy.pdf)
   - [理論化学編 Lv1-Lv3（PDF）](pdf/01_理論化学編_Lv1-Lv3.pdf)
   - [無機化学編 Lv1-Lv3（PDF）](pdf/02_無機化学編_Lv1-Lv3.pdf)
-  - [有機化学編 Lv1-Lv3（PDF）](pdf/03_有機化学編_Lv1-Lv3.pdf)
+  - [有機化学編 Lv1-Lv3・構造式図解入り（PDF）](pdf/03_有機化学編_Lv1-Lv3.pdf)
 - **🃏 Anki / Quizlet 等にインポート可能な単語カード CSV（有機化学）**
   - [有機 Lv2 単語カード（CSV）](wordcard/organic_lv2_wordcards.csv)
   - [有機 Lv3 単語カード（CSV）](wordcard/organic_lv3_wordcards.csv)
