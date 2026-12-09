@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Unified Chemistry — 5大統一原理×3分野貫通 大学受験化学参考書</title>
   <meta name="description" content="やる気のある優秀な高校生向け。5大統一原理で理論・無機・有機を貫通し、暗記を論理で圧縮する大学受験化学参考書（新課程対応・Lv1〜Lv3）。">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body>
   <!-- Top Bar -->
@@ -80,22 +82,25 @@
   <!-- Mobile backdrop -->
   <div id="backdrop" class="backdrop" hidden></div>
 
-  <!-- Libraries -->
-  <script src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <!-- Libraries (deferred & non-blocking) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: 'default',
-      themeVariables: { fontSize: '15px' },
-      securityLevel: 'loose',
-      flowchart: { useMaxWidth: false, htmlLabels: true, nodeSpacing: 36, rankSpacing: 44 }
-    });
-    window.__mermaid = mermaid;
+    window.__mermaidReady = import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
+      .then(({ default: mermaid }) => {
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: 'default',
+          themeVariables: { fontSize: '15px' },
+          securityLevel: 'loose',
+          flowchart: { useMaxWidth: false, htmlLabels: true, nodeSpacing: 36, rankSpacing: 44 }
+        });
+        window.__mermaid = mermaid;
+        return mermaid;
+      });
   </script>
-  <script src="./quiz.js?v=3"></script>
-  <script src="./app.js?v=3"></script>
+  <script defer src="./quiz.js?v=4"></script>
+  <script defer src="./app.js?v=4"></script>
 </body>
 </html>

@@ -22,18 +22,17 @@ html, body {
   color: var(--text);
   background: var(--bg);
   line-height: 1.75;
-  scroll-behavior: smooth;
 }
 
-/* Topbar */
+/* Topbar (opaque background for 60fps scrolling) */
 .topbar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 100;
   height: var(--topbar-h);
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(8px);
+  background: #ffffff;
   border-bottom: 1px solid var(--border);
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 14px; gap: 12px;
+  will-change: transform;
 }
 .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; }
 .topbar-center { flex: 1; max-width: 440px; position: relative; }
@@ -247,7 +246,7 @@ html, body {
 }
 .diagram-modal {
   position: fixed; inset: 0; z-index: 300;
-  background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.78);
   display: flex; align-items: center; justify-content: center; padding: 24px;
 }
 .diagram-modal-inner {
@@ -268,7 +267,11 @@ html, body {
 }
 .markdown-body details[open] summary { margin-bottom: 8px; }
 
-/* Level Filtering Visibility */
+/* Level Filtering Visibility & Offscreen Rendering Optimization */
+.lv-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}
 .lv-section.lv-hidden { display: none !important; }
 .lv-filter-banner {
   background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;

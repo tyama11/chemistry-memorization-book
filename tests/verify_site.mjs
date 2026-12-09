@@ -152,12 +152,20 @@ test("6. 全24章のクイズデータ(quiz_data.json)が揃い、かんたん�
   assert.equal(quizJs.includes("おに"), true, "「おに」モードが存在すること");
 });
 
-test("7. index.html / app.js / quiz.js の主要DOM ID とキャッシュバージョンが一致すること", () => {
+test("7. index.html / app.js / quiz.js の主要DOM ID とキャッシュバージョン・高速化要件が満たされていること", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(ROOT, "style.css"), "utf8");
+  const appJs = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
   for (const id of ["floating-quiz-btn", "open-quiz-btn", "progress-summary", "nav-tree", "markdown-body", "toc-list"]) {
     assert.ok(html.includes(`id="${id}"`), `index.html に id="${id}" が存在しません`);
   }
-  assert.match(html, /style\.css\?v=3/);
-  assert.match(html, /quiz\.js\?v=3/);
-  assert.match(html, /app\.js\?v=3/);
+  assert.match(html, /style\.css\?v=4/);
+  assert.match(html, /quiz\.js\?v=4/);
+  assert.match(html, /app\.js\?v=4/);
+  assert.equal(css.includes("backdrop-filter"), false, "重い backdrop-filter が残っています");
+  assert.equal(css.includes("content-visibility: auto"), true, "content-visibility: auto が設定されていません");
+  assert.equal(appJs.includes("renderedCache"), true, "レンダリング済みHTMLキャッシュがありません");
+  assert.equal(appJs.includes("IntersectionObserver"), true, "Mermaidの遅延描画(IntersectionObserver)がありません");
+  const idxSize = fs.statSync(path.join(ROOT, "data/search_index.json")).size;
+  assert.ok(idxSize < 100 * 1024, `search_index.json が大きすぎます: ${idxSize} bytes`);
 });

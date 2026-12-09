@@ -112,9 +112,13 @@ const DOMAIN_GROUPS = [
 let currentPath = "README.md";
 let navMode = "stage";
 let activeLevel = localStorage.getItem("uc_level") || "all";
-let searchIndex = [];
+let searchIndex = null;
+let searchLoading = null;
 let pageHistory = [];
-const pageCache = new Map();
+const pageCache = new Map();       // raw markdown cache
+const renderedCache = new Map();   // rendered DOM HTML cache (includes KaTeX + Mermaid SVGs)
+let activeMermaidObserver = null;
+let mermaidSeq = 0;
 
 // Resolve relative markdown paths safely
 function resolvePath(basePath, rel) {
@@ -295,6 +299,87 @@ function buildTOC(container) {
   });
 }
 
+function bindInteractiveElements(body) {
+  // Cloze mode tap-to-reveal (event delegation = 1 listener instead of hundreds)
+  body.onclick = (e) => {
+    if (document.body.classList.contains("cloze-mode")) {
+      const st = e.target.closest("strong");
+      if (st && body.contains(st)) {
+        st.classList.toggle("revealed");
+        return;
+      }
+    }
+    const diagram = e.target.closest(".mermaid, img");
+    if (diagram && body.contains(diagram)) {
+      const modal = document.createElement("div");
+      modal.className = "diagram-modal";
+      const inner = document.createElement("div");
+      inner.className = "diagram-modal-inner";
+      inner.appendChild(diagram.cloneNode(true));
+      modal.appendChild(inner);
+      modal.addEventListener("click", (ev) => { if (ev.target === modal) modal.remove(); });
+      document.body.appendChild(modal);
+    }
+  };
+}
+
+function prefetchMarkdown(path) {
+  if (!path || pageCache.has(path) || renderedCache.has(path)) return;
+  fetch(`./${path}`).then(r => r.ok ? r.text() : null).then(txt => {
+    if (txt) pageCache.set(path, txt);
+  }).catch(() => {});
+}
+
+function observeMermaidSlots(body, targetPath, mermaidBlocks) {
+  if (activeMermaidObserver) {
+    activeMermaidObserver.disconnect();
+    activeMermaidObserver = null;
+  }
+  const slots = body.querySelectorAll(".mermaid-slot");
+  if (slots.length === 0) return;
+
+  const renderOne = async (slot) => {
+    if (slot.dataset.rendered) return;
+    slot.dataset.rendered = "1";
+    const code = mermaidBlocks[Number(slot.dataset.idx)];
+    try {
+      const mermaid = window.__mermaid || (window.__mermaidReady ? await window.__mermaidReady : null);
+      if (!mermaid) return;
+      const id = `mmd-${++mermaidSeq}`;
+      const { svg } = await mermaid.render(id, code);
+      if (currentPath !== targetPath) return; // navigated away
+      const div = document.createElement("div");
+      div.className = "mermaid";
+      div.title = "クリックで拡大表示";
+      div.innerHTML = svg;
+      slot.replaceWith(div);
+      // Update rendered cache once all slots on page are rendered
+      if (body.querySelectorAll(".mermaid-slot").length === 0) {
+        const clone = body.cloneNode(true);
+        const banner = clone.querySelector("#lv-filter-banner");
+        if (banner) banner.remove();
+        renderedCache.set(targetPath, clone.innerHTML);
+      }
+    } catch (err) {
+      console.warn("Mermaid render warning:", err);
+    }
+  };
+
+  if ("IntersectionObserver" in window) {
+    activeMermaidObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          activeMermaidObserver.unobserve(entry.target);
+          requestAnimationFrame(() => renderOne(entry.target));
+        }
+      }
+    }, { rootMargin: "450px 0px" });
+    slots.forEach(s => activeMermaidObserver.observe(s));
+  } else {
+    slots.forEach(s => renderOne(s));
+  }
+}
+
 async function renderPage(rawPath, pushHistory = true) {
   const [path, anchor] = rawPath.split("::");
   const targetPath = path || "README.md";
@@ -310,6 +395,22 @@ async function renderPage(rawPath, pushHistory = true) {
   closeMobileDrawers();
 
   const body = document.getElementById("markdown-body");
+
+  // Fast path: instant 0ms restore from rendered HTML cache (KaTeX + Mermaid SVGs already baked!)
+  if (renderedCache.has(targetPath)) {
+    body.innerHTML = renderedCache.get(targetPath);
+    buildTOC(body);
+    applyLevelFilter();
+    bindInteractiveElements(body);
+    if (anchor) {
+      const targetEl = document.getElementById(anchor);
+      if (targetEl) targetEl.scrollIntoView({ behavior: "auto" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    return;
+  }
+
   body.innerHTML = '<div class="loading">読み込み中...</div>';
 
   try {
@@ -326,32 +427,28 @@ async function renderPage(rawPath, pushHistory = true) {
     let mdProtected = md.replace(/```mermaid\r?\n([\s\S]*?)```/g, (_, code) => {
       const i = mermaidBlocks.length;
       mermaidBlocks.push(code.trim());
-      return `\n\n<div class="mermaid-slot" data-idx="${i}"></div>\n\n`;
+      return `\n\n<div class="mermaid-slot" data-idx="${i}">図を読み込み中...</div>\n\n`;
     });
 
     // 2. Protect LaTeX math ($$...$$ and $...$) from marked.js (prevents _ from becoming <em>)
     const mathBlocks = [];
     const protectMath = (src) => {
-      // Skip fenced code blocks & inline code
       const codeSlots = [];
       let s = src.replace(/```[\s\S]*?```|`[^`\n]+`/g, (m) => {
         const idx = codeSlots.length;
         codeSlots.push(m);
         return `@@CODE_SLOT_${idx}@@`;
       });
-      // Block math $$...$$
       s = s.replace(/\$\$([\s\S]+?)\$\$/g, (m) => {
         const idx = mathBlocks.length;
         mathBlocks.push(m);
         return `@@MATH_SLOT_${idx}@@`;
       });
-      // Inline math $...$ (non-greedy, single line, not escaped \$)
       s = s.replace(/(?<!\\)\$(?!\$)([^$\n]+?)(?<!\\)\$/g, (m) => {
         const idx = mathBlocks.length;
         mathBlocks.push(m);
         return `@@MATH_SLOT_${idx}@@`;
       });
-      // Restore code slots before marked
       s = s.replace(/@@CODE_SLOT_(\d+)@@/g, (_, i) => codeSlots[Number(i)]);
       return s;
     };
@@ -361,7 +458,6 @@ async function renderPage(rawPath, pushHistory = true) {
     marked.setOptions({ gfm: true, breaks: false });
     let renderedHtml = marked.parse(mdProtected);
 
-    // Restore math slots safely (HTML-escape < and > inside math so HTML parser doesn't eat them)
     renderedHtml = renderedHtml.replace(/@@MATH_SLOT_(\d+)@@/g, (_, i) => {
       return mathBlocks[Number(i)].replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     });
@@ -386,6 +482,9 @@ async function renderPage(rawPath, pushHistory = true) {
       const src = img.getAttribute("src");
       if (!src || src.startsWith("http://") || src.startsWith("https://")) return;
       img.setAttribute("src", `./${resolvePath(targetPath, src)}`);
+      img.setAttribute("loading", "lazy");
+      img.setAttribute("decoding", "async");
+      img.title = "クリックで拡大表示";
     });
 
     // Style special blockquotes (Principle / Warning)
@@ -400,7 +499,7 @@ async function renderPage(rawPath, pushHistory = true) {
     buildTOC(body);
     applyLevelFilter();
 
-    // Render KaTeX math
+    // Render KaTeX math immediately
     if (window.renderMathInElement) {
       renderMathInElement(body, {
         delimiters: [
@@ -411,58 +510,21 @@ async function renderPage(rawPath, pushHistory = true) {
       });
     }
 
-    // Render Mermaid diagrams
-    const slots = body.querySelectorAll(".mermaid-slot");
-    if (slots.length > 0) {
-      let tries = 0;
-      while (!window.__mermaid && tries < 40) {
-        await new Promise(r => setTimeout(r, 100));
-        tries++;
-      }
-      if (window.__mermaid) {
-        for (const slot of slots) {
-          const code = mermaidBlocks[Number(slot.dataset.idx)];
-          const div = document.createElement("div");
-          div.className = "mermaid";
-          div.textContent = code;
-          slot.replaceWith(div);
-        }
-        try {
-          await window.__mermaid.run({ nodes: body.querySelectorAll(".mermaid") });
-        } catch (err) {
-          console.warn("Mermaid render warning:", err);
-        }
-      }
+    bindInteractiveElements(body);
+
+    // If no mermaid blocks, cache rendered HTML immediately; otherwise cache after lazy render completes
+    if (mermaidBlocks.length === 0) {
+      const clone = body.cloneNode(true);
+      const banner = clone.querySelector("#lv-filter-banner");
+      if (banner) banner.remove();
+      renderedCache.set(targetPath, clone.innerHTML);
+    } else {
+      observeMermaidSlots(body, targetPath, mermaidBlocks);
     }
-
-    // Cloze mode tap-to-reveal
-    body.querySelectorAll("strong").forEach(st => {
-      st.addEventListener("click", () => {
-        if (document.body.classList.contains("cloze-mode")) {
-          st.classList.toggle("revealed");
-        }
-      });
-    });
-
-    // Click-to-zoom lightbox for Mermaid diagrams & structural formula SVGs
-    const openModal = (node) => {
-      const modal = document.createElement("div");
-      modal.className = "diagram-modal";
-      const inner = document.createElement("div");
-      inner.className = "diagram-modal-inner";
-      inner.appendChild(node.cloneNode(true));
-      modal.appendChild(inner);
-      modal.addEventListener("click", (e) => { if (e.target === modal) modal.remove(); });
-      document.body.appendChild(modal);
-    };
-    body.querySelectorAll(".mermaid, img").forEach(el => {
-      el.title = "クリックで拡大表示";
-      el.addEventListener("click", () => openModal(el));
-    });
 
     if (anchor) {
       const targetEl = document.getElementById(anchor);
-      if (targetEl) targetEl.scrollIntoView({ behavior: "smooth" });
+      if (targetEl) targetEl.scrollIntoView({ behavior: "auto" });
     } else {
       window.scrollTo({ top: 0, behavior: "instant" });
     }
@@ -471,40 +533,53 @@ async function renderPage(rawPath, pushHistory = true) {
   }
 }
 
-// Search
-async function loadSearchIndex() {
-  try {
-    const res = await fetch("./data/search_index.json?v=1");
-    if (res.ok) searchIndex = await res.json();
-  } catch (e) {
-    console.warn("Search index unavailable", e);
+// Lazy-loaded & pre-lowercased Search Index
+async function ensureSearchIndex() {
+  if (searchIndex) return searchIndex;
+  if (!searchLoading) {
+    searchLoading = fetch("./data/search_index.json?v=4")
+      .then(res => res.ok ? res.json() : [])
+      .then(raw => {
+        searchIndex = raw.map(d => ({
+          path: d.p, stage: d.s, title: d.t,
+          titleLow: d.t.toLowerCase(),
+          headings: d.h || [],
+          headingsLow: (d.h || []).map(x => x.toLowerCase()),
+          kw: d.k || "",
+          kwLow: (d.k || "").toLowerCase()
+        }));
+        return searchIndex;
+      })
+      .catch(() => (searchIndex = []));
   }
+  return searchLoading;
 }
 
-function runSearch(q) {
+async function runSearch(q) {
   const box = document.getElementById("search-results");
   const query = q.trim().toLowerCase();
   if (!query) { box.hidden = true; return; }
+  const idx = await ensureSearchIndex();
   const hits = [];
-  for (const doc of searchIndex) {
-    const titleHit = doc.title.toLowerCase().includes(query);
-    const headingHit = doc.headings.find(h => h.toLowerCase().includes(query));
-    const bodyIdx = doc.body.toLowerCase().indexOf(query);
-    if (titleHit || headingHit || bodyIdx !== -1) {
+  for (const doc of idx) {
+    const titleHit = doc.titleLow.includes(query);
+    const hIdx = doc.headingsLow.findIndex(h => h.includes(query));
+    const kwIdx = doc.kwLow.indexOf(query);
+    if (titleHit || hIdx !== -1 || kwIdx !== -1) {
       let snippet = "";
-      if (headingHit) snippet = `見出し: ${headingHit}`;
-      else if (bodyIdx !== -1) {
-        const start = Math.max(0, bodyIdx - 28);
-        snippet = "…" + doc.body.slice(start, bodyIdx + 65) + "…";
+      if (hIdx !== -1) snippet = `見出し: ${doc.headings[hIdx]}`;
+      else if (kwIdx !== -1) {
+        const start = Math.max(0, kwIdx - 20);
+        snippet = "キーワード: …" + doc.kw.slice(start, kwIdx + 50) + "…";
       }
-      hits.push({ doc, score: (titleHit ? 3 : 0) + (headingHit ? 2 : 0) + 1, snippet });
+      hits.push({ doc, score: (titleHit ? 3 : 0) + (hIdx !== -1 ? 2 : 0) + 1, snippet });
     }
   }
   hits.sort((a, b) => b.score - a.score);
   if (hits.length === 0) {
     box.innerHTML = `<div class="search-empty">「${q}」に一致する項目が見つかりませんでした</div>`;
   } else {
-    box.innerHTML = hits.slice(0, 12).map(h => `
+    box.innerHTML = hits.slice(0, 10).map(h => `
       <a class="search-item" href="#${h.doc.path}">
         <div class="search-item-title"><span class="search-item-stage">${h.doc.stage}</span>${h.doc.title}</div>
         ${h.snippet ? `<div class="search-item-snippet">${h.snippet}</div>` : ""}
@@ -587,12 +662,29 @@ document.getElementById("back-history-btn").addEventListener("click", () => {
   }
 });
 
+// Debounced search + lazy index load on focus
+let searchDebounce = null;
 const searchInput = document.getElementById("search-input");
-searchInput.addEventListener("input", (e) => runSearch(e.target.value));
-searchInput.addEventListener("focus", (e) => { if (e.target.value.trim()) runSearch(e.target.value); });
+searchInput.addEventListener("focus", (e) => {
+  ensureSearchIndex();
+  if (e.target.value.trim()) runSearch(e.target.value);
+});
+searchInput.addEventListener("input", (e) => {
+  clearTimeout(searchDebounce);
+  const val = e.target.value;
+  searchDebounce = setTimeout(() => runSearch(val), 120);
+});
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".search-wrap")) document.getElementById("search-results").hidden = true;
 });
+
+// Hover prefetch on sidebar & internal markdown links
+document.addEventListener("pointerenter", (e) => {
+  const a = e.target.closest?.('a[href^="#"]');
+  if (!a) return;
+  const target = decodeURIComponent(a.getAttribute("href").replace(/^#/, "")).split("::")[0];
+  if (target && target.endsWith(".md")) prefetchMarkdown(target);
+}, true);
 
 const launchCurrentQuiz = () => {
   if (window.UnifiedQuiz && currentPath !== "README.md") {
@@ -615,7 +707,6 @@ document.addEventListener("keydown", (e) => {
   else if (e.key.toLowerCase() === "t") { launchCurrentQuiz(); }
 });
 
-// Init
-loadSearchIndex();
+// Init (search index is now lazy-loaded on focus!)
 const initHash = decodeURIComponent(location.hash.replace(/^#/, "")) || "README.md";
 renderPage(initHash);
