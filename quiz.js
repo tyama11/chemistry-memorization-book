@@ -119,7 +119,7 @@
   // --- Data Helpers ---
   async function ensureDB() {
     if (quizDB) return quizDB;
-    const res = await fetch("./data/quiz_data.json?v=7");
+    const res = await fetch("./data/quiz_data.json?v=8");
     if (!res.ok) throw new Error("クイズデータの読み込みに失敗しました");
     quizDB = await res.json();
     return quizDB;

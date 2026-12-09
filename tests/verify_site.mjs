@@ -162,6 +162,13 @@ test("6. 全24章のクイズデータ(quiz_data.json)が揃い、図穴埋め�
   const rawQuizJson = fs.readFileSync(path.join(ROOT, "data/quiz_data.json"), "utf8");
   assert.equal(/(?:\\,|\\ |\\text\{\s*\})\^\s*\\circ/.test(rawQuizJson), false, "quiz_data.jsonにKaTeXエラー記法が残っています");
 
+  // Verify multi-field questions preserve all field labels in distractors (no prose mismatch)
+  const diamondQ = db["theoretical/01_atomic_structure_bonding.md"].questions.find(q => q.q.includes("ダイヤモンド型結晶") && q.q.includes("結合距離"));
+  assert.ok(diamondQ, "ダイヤモンド型結晶の問題が見つかりません");
+  for (const d of diamondQ.d.slice(0, 3)) {
+    assert.ok(d.includes("原子数：") && d.includes("配位数：") && d.includes("結合距離："), `構造が崩れたダミー: ${d}`);
+  }
+
   const quizJs = fs.readFileSync(path.join(ROOT, "quiz.js"), "utf8");
   assert.equal(quizJs.includes("かんたん"), false, "「かんたん」モードは除外する仕様です");
   assert.equal(quizJs.includes("ふつう"), true, "「ふつう」モードが存在すること");
@@ -175,9 +182,9 @@ test("7. index.html / app.js / quiz.js の主要DOM ID とキャッシュバー�
   for (const id of ["floating-quiz-btn", "open-quiz-btn", "progress-summary", "nav-tree", "markdown-body", "toc-list"]) {
     assert.ok(html.includes(`id="${id}"`), `index.html に id="${id}" が存在しません`);
   }
-  assert.match(html, /style\.css\?v=7/);
-  assert.match(html, /quiz\.js\?v=7/);
-  assert.match(html, /app\.js\?v=7/);
+  assert.match(html, /style\.css\?v=8/);
+  assert.match(html, /quiz\.js\?v=8/);
+  assert.match(html, /app\.js\?v=8/);
   assert.equal(appJs.includes("setupEndOfChapterReaction"), true, "読了リアクションが実装されていません");
   assert.equal(css.includes("backdrop-filter"), false, "重い backdrop-filter が残っています");
   assert.equal(css.includes("content-visibility: auto"), true, "content-visibility: auto が設定されていません");
