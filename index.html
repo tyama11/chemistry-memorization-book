@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unified Chemistry — 5大統一原理×3分野貫通 大学受験化学参考書</title>
+  <meta name="description" content="やる気のある優秀な高校生向け。5大統一原理で理論・無機・有機を貫通し、暗記を論理で圧縮する大学受験化学参考書（新課程対応・Lv1〜Lv3）。">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="./style.css?v=1">
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="toggle-nav-btn" class="icon-btn" title="目次サイドバーを開閉 (S)" aria-label="目次を開閉">☰</button>
+      <a href="#README.md" class="brand" id="brand-link">
+        <span class="brand-icon">⚗️</span>
+        <span class="brand-text">Unified Chemistry</span>
+      </a>
+    </div>
+
+    <div class="topbar-center">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="search-input" placeholder="キーワード・反応名・物質名で即ジャンプ ( / )" autocomplete="off">
+        <div id="search-results" class="search-results" hidden></div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="level-filter" role="group" aria-label="表示レベル切替">
+        <button class="lv-btn active" data-lv="all" title="全レベルを表示">全Lv</button>
+        <button class="lv-btn" data-lv="lv1" title="Lv1 基礎知識のみ表示">Lv1</button>
+        <button class="lv-btn" data-lv="lv2" title="Lv2 共通テスト必須のみ表示">Lv2</button>
+        <button class="lv-btn" data-lv="lv3" title="Lv3 2次試験・難関大のみ表示">Lv3</button>
+        <button class="lv-btn" data-lv="lv23" title="Lv2とLv3を表示">Lv2+3</button>
+      </div>
+      <button id="cloze-btn" class="tool-btn" title="赤シート暗記モード：太字を隠してタップで表示 (M)">🟥 暗記</button>
+      <button id="focus-btn" class="tool-btn" title="集中モード：左右のサイドバーを隠す (F)">🎯 集中</button>
+    </div>
+  </header>
+
+  <!-- Main 3-column Layout -->
+  <div class="layout" id="layout">
+    <!-- Left Sidebar: Navigation -->
+    <aside class="sidebar-left" id="sidebar-left">
+      <div class="nav-mode-tabs">
+        <button class="tab-btn active" data-mode="stage">🚀 統一ルート順</button>
+        <button class="tab-btn" data-mode="domain">📚 分野別</button>
+      </div>
+      <nav id="nav-tree" class="nav-tree"></nav>
+    </aside>
+
+    <!-- Center Content -->
+    <main class="main-content" id="main-content">
+      <div class="page-meta-bar" id="page-meta-bar">
+        <div class="breadcrumbs" id="breadcrumbs"></div>
+        <div class="page-actions">
+          <button id="back-history-btn" class="mini-btn" hidden>↩ 前のページに戻る</button>
+          <button id="toggle-toc-btn" class="mini-btn" title="章内目次を開閉">📑 章内目次</button>
+        </div>
+      </div>
+      <article id="markdown-body" class="markdown-body">
+        <div class="loading">読み込み中...</div>
+      </article>
+    </main>
+
+    <!-- Right Sidebar: In-page TOC -->
+    <aside class="sidebar-right" id="sidebar-right">
+      <div class="toc-title">📑 この章の目次</div>
+      <nav id="toc-list" class="toc-list"></nav>
+    </aside>
+  </div>
+
+  <!-- Mobile backdrop -->
+  <div id="backdrop" class="backdrop" hidden></div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: true, htmlLabels: true }
+    });
+    window.__mermaid = mermaid;
+  </script>
+  <script src="./app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 160" width="490" height="160" style="background:#ffffff; font-family:'Hiragino Sans','Noto Sans JP',sans-serif;">
+<text x="90" y="22" font-size="14" fill="#1e40af" text-anchor="middle" font-weight="bold">α-グルコース (C1のOHが下)</text>
+<line x1="115" y1="65" x2="135" y2="95" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="135" y1="95" x2="115" y2="125" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="115" y1="125" x2="70" y2="125" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="70" y1="125" x2="50" y2="95" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="50" y1="95" x2="70" y2="65" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="70" y1="65" x2="115" y2="65" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<circle cx="115" cy="65" r="9" fill="#fff"/>
+<text x="115" y="70" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">O</text>
+<line x1="70" y1="65" x2="70" y2="42" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="70" y="38" font-size="11" fill="#111827" text-anchor="middle" font-weight="bold">CH₂OH</text>
+<line x1="135" y1="95" x2="152" y2="72" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="160" y="70" font-size="11" fill="#111827" text-anchor="middle" font-weight="bold">H</text>
+<line x1="135" y1="95" x2="155" y2="118" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="168" y="128" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">OH (下)</text>
+<line x1="240" y1="15" x2="240" y2="150" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round"/>
+<text x="340" y="22" font-size="14" fill="#b91c1c" text-anchor="middle" font-weight="bold">β-グルコース (C1のOHが上)</text>
+<line x1="365" y1="65" x2="385" y2="95" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="385" y1="95" x2="365" y2="125" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="365" y1="125" x2="320" y2="125" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="320" y1="125" x2="300" y2="95" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="300" y1="95" x2="320" y2="65" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="320" y1="65" x2="365" y2="65" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<circle cx="365" cy="65" r="9" fill="#fff"/>
+<text x="365" y="70" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">O</text>
+<line x1="320" y1="65" x2="320" y2="42" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="320" y="38" font-size="11" fill="#111827" text-anchor="middle" font-weight="bold">CH₂OH</text>
+<line x1="385" y1="95" x2="405" y2="72" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="418" y="70" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="bold">OH (上)</text>
+<line x1="385" y1="95" x2="402" y2="118" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="410" y="128" font-size="11" fill="#111827" text-anchor="middle" font-weight="bold">H</text>
+</svg>

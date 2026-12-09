@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 615 175" width="615" height="175" style="background:#ffffff; font-family:'Hiragino Sans','Noto Sans JP',sans-serif;">
+<text x="150" y="24" font-size="12" fill="#1e40af" text-anchor="middle" font-weight="bold">マレイン酸 (シス形・分子内脱水→無水マレイン酸)</text>
+<line x1="120" y1="92" x2="180" y2="92" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="120" y1="98" x2="180" y2="98" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="112" y="100" font-size="14" fill="#111827" text-anchor="middle" font-weight="bold">C</text>
+<text x="188" y="100" font-size="14" fill="#111827" text-anchor="middle" font-weight="bold">C</text>
+<line x1="105" y1="85" x2="78" y2="56" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="62" y="50" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">COOH</text>
+<line x1="195" y1="85" x2="222" y2="56" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="238" y="50" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">COOH</text>
+<line x1="105" y1="106" x2="78" y2="134" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="68" y="146" font-size="13" fill="#111827" text-anchor="middle" font-weight="bold">H</text>
+<line x1="195" y1="106" x2="222" y2="134" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="232" y="146" font-size="13" fill="#111827" text-anchor="middle" font-weight="bold">H</text>
+<line x1="305" y1="15" x2="305" y2="165" stroke="#cbd5e1" stroke-width="1" stroke-linecap="round"/>
+<text x="460" y="24" font-size="12" fill="#b91c1c" text-anchor="middle" font-weight="bold">フマル酸 (トランス形・分子内脱水しにくい)</text>
+<line x1="430" y1="92" x2="490" y2="92" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<line x1="430" y1="98" x2="490" y2="98" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="422" y="100" font-size="14" fill="#111827" text-anchor="middle" font-weight="bold">C</text>
+<text x="498" y="100" font-size="14" fill="#111827" text-anchor="middle" font-weight="bold">C</text>
+<line x1="415" y1="85" x2="388" y2="56" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="372" y="50" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">COOH</text>
+<line x1="505" y1="106" x2="532" y2="134" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="552" y="146" font-size="13" fill="#dc2626" text-anchor="middle" font-weight="bold">COOH</text>
+<line x1="415" y1="106" x2="388" y2="134" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="378" y="146" font-size="13" fill="#111827" text-anchor="middle" font-weight="bold">H</text>
+<line x1="505" y1="85" x2="532" y2="56" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+<text x="542" y="50" font-size="13" fill="#111827" text-anchor="middle" font-weight="bold">H</text>
+</svg>
