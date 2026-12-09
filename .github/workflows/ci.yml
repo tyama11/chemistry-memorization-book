@@ -1,0 +1,78 @@
+name: Build PDFs, Wordcards & Verify Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.md"
+      - "theoretical/**"
+      - "inorganic/**"
+      - "organic/**"
+      - "scripts/**"
+      - "tests/**"
+      - "index.html"
+      - "app.js"
+      - "quiz.js"
+      - "style.css"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-artifacts-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pandoc & Japanese CJK fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc fonts-noto-cjk
+
+      - name: Rebuild search index & quiz DB
+        run: |
+          python3 scripts/build_search_index.py
+          python3 scripts/build_quiz_data.py
+
+      - name: Run automated verification tests
+        run: |
+          node --check app.js
+          node --check quiz.js
+          node --test tests/verify_site.mjs
+
+      - name: Build textbook PDFs (4 books)
+        run: python3 scripts/build_pdfs.py
+
+      - name: Build wordcard CSVs & duplex 10-up PDFs
+        run: python3 scripts/build_wordcards.py
+
+      - name: Auto-commit updated artifacts if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ pdf/ wordcard/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ci): auto-rebuild PDFs, wordcards, quiz DB & search index [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "No artifact changes to commit."
+          fi
